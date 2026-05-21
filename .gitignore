@@ -3,3 +3,11 @@ CONFIG.md
 Thumbs.db
 *.swp
 *.swo
+__pycache__/
+*.pyc
+.env
+.venv/
+node_modules/
+.vscode/
+.idea/
+*.log

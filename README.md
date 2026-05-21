@@ -94,8 +94,8 @@ cp CONFIG.example.md CONFIG.md
 ### Step 6：链接到 Claude Code skills 目录
 
 ```bash
-# Windows（管理员权限的终端）
-mklink /D "%USERPROFILE%\.claude\skills\AI第二大脑" "%CD%"
+# Windows（需要管理员权限的 PowerShell）
+New-Item -ItemType SymbolicLink -Path "$env:USERPROFILE\.claude\skills\AI第二大脑" -Target "$(Get-Location)"
 
 # macOS/Linux
 ln -s "$(pwd)" ~/.claude/skills/AI第二大脑
@@ -103,12 +103,14 @@ ln -s "$(pwd)" ~/.claude/skills/AI第二大脑
 
 或者直接复制：
 ```bash
-# Windows
-xcopy /E /I . "%USERPROFILE%\.claude\skills\AI第二大脑"
+# Windows PowerShell
+Copy-Item -Recurse . "$env:USERPROFILE\.claude\skills\AI第二大脑"
 
 # macOS/Linux
 cp -r . ~/.claude/skills/AI第二大脑
 ```
+
+> Windows 用户注意：创建符号链接需要管理员权限的 PowerShell。如果不想用管理员权限，用复制方式代替。
 
 ### Step 7：创建 Obsidian vault 目录结构
 
@@ -128,15 +130,12 @@ touch context.md
 
 ### Step 8（可选）：安装增强技能
 
-```bash
-# 去 AI 味增强
-git clone https://github.com/xxx/Humanizer-zh.git ~/.claude/skills/Humanizer-zh
+可选安装以下增强 skill（不装也能用，skill 内置了精简版 fallback）：
 
-# 卡兹克口吻公众号增强
-git clone https://github.com/xxx/khazix-writer.git ~/.claude/skills/khazix-writer
-```
+- **Humanizer-zh**：增强去 AI 味效果。暂无公开仓库，社区搜索"Claude Code Humanizer-zh"获取
+- **khazix-writer**：增强公众号卡兹克口吻风格。暂无公开仓库，社区搜索"Claude Code khazix-writer"获取
 
-不安装也能用，skill 内置了精简版 fallback。
+安装方式：将 skill 文件夹放入 `~/.claude/skills/` 目录即可。
 
 ### 完整安装脚本（一键执行）
 
@@ -163,12 +162,15 @@ powershell -ExecutionPolicy Bypass -File scripts/setup.ps1
 
 ## 故障排查
 
+**遇到任何 NotebookLM 相关问题，先跑 `nlm doctor`。** 它会自动诊断安装、登录、MCP 注册等常见问题。
+
 | 问题 | 解决 |
 |------|------|
-| `nlm login --check` 显示未登录 | 运行 `nlm login` 重新授权 |
-| Claude Code 找不到 NotebookLM 工具 | 运行 `nlm setup add claude-code` 重新注册 |
-| NotebookLM 查询超时 | 检查网络，或用 `nlm doctor` 诊断 |
-| Obsidian 写入失败 | 检查 `CONFIG.md` 中 `vault_path` 是否正确 |
+| 任何 NotebookLM 问题 | `nlm doctor`（自动诊断） |
+| `nlm login --check` 显示未登录 | `nlm login` 重新授权 |
+| Claude Code 找不到 NotebookLM 工具 | `nlm setup add claude-code` 重新注册，然后重启 Claude Code |
+| NotebookLM 查询超时 | 检查网络/代理，`nlm doctor` 诊断连接 |
+| Obsidian 写入失败 | 检查 `CONFIG.md` 中 `vault_path` 是否正确，路径用正斜杠 |
 | context.md 丢失 | 运行 /回顾，skill 会自动从文件推断进度 |
 | 中文路径出问题 | 把 vault 移到纯英文路径下 |
 
@@ -186,8 +188,8 @@ powershell -ExecutionPolicy Bypass -File scripts/setup.ps1
 
 ## 模板说明
 
-| 模板 | 用途 | 字数 |
-|------|------|------|
+| 文件名 | 用途 | 字数 |
+|--------|------|------|
 | `templates/douyin.md` | 抖音短视频脚本 | 150-300字 |
 | `templates/xiaohongshu.md` | 小红书图文 | 500-800字 |
 | `templates/zhihu.md` | 知乎长文 | 1000-2000字 |

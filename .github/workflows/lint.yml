@@ -1,0 +1,54 @@
+name: Lint
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check SKILL.md frontmatter
+        run: |
+          if ! head -1 SKILL.md | grep -q "^---$"; then
+            echo "ERROR: SKILL.md must start with YAML frontmatter (---)"
+            exit 1
+          fi
+          # Extract frontmatter and validate required fields
+          FRONTMATTER=$(sed -n '/^---$/,/^---$/p' SKILL.md)
+          for field in name version description; do
+            if ! echo "$FRONTMATTER" | grep -q "^${field}:"; then
+              echo "ERROR: SKILL.md frontmatter missing required field: $field"
+              exit 1
+            fi
+          done
+          echo "✓ SKILL.md frontmatter valid"
+
+      - name: Check markdown files
+        run: |
+          # Verify all referenced template files exist
+          for template in templates/douyin.md templates/xiaohongshu.md templates/zhihu.md templates/gongzhonghao.md templates/content-engine.md; do
+            if [ ! -f "$template" ]; then
+              echo "ERROR: Missing template: $template"
+              exit 1
+            fi
+          done
+          echo "✓ All template files exist"
+
+      - name: Check CONFIG.example.md
+        run: |
+          if [ ! -f "CONFIG.example.md" ]; then
+            echo "ERROR: CONFIG.example.md missing"
+            exit 1
+          fi
+          for field in vault_path notebook_id; do
+            if ! grep -q "$field" CONFIG.example.md; then
+              echo "ERROR: CONFIG.example.md missing field: $field"
+              exit 1
+            fi
+          done
+          echo "✓ CONFIG.example.md valid"
