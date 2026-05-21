@@ -5,11 +5,33 @@ description: "完整AI第二大脑系统：输入→NotebookLM深度分析→Obs
 
 # AI 第二大脑
 
-## 配置读取（首次调用执行）
+## 启动健康检查（每次调用自动执行）
 
-**每次调用本 skill 时，先读取 `CONFIG.md` 获取个人配置，然后执行 `nlm login` 确保 NotebookLM 认证可用，再进入子流程。**
+每次调用本 skill 时，按顺序执行以下检查，全部通过后进入子流程：
 
-如果 `CONFIG.md` 不存在，提示用户先从 `CONFIG.example.md` 复制并填写。
+**Step 1：读取配置**
+读取 `CONFIG.md` 获取 `vault_path` 和 `notebook_id`。如果文件不存在，提示用户：
+```
+CONFIG.md 不存在。请执行：cp CONFIG.example.md CONFIG.md，然后编辑填入你的配置。
+```
+
+**Step 2：检查 NotebookLM 登录状态**
+执行 `nlm login --check`：
+- 返回成功 → 继续
+- 返回失败 → 执行 `nlm login`（会打开浏览器），提示用户授权后继续
+- `nlm` 命令不存在 → 提示：`notebooklm-mcp-cli 未安装。请执行: pip install notebooklm-mcp-cli`
+
+**Step 3：检查 MCP Server 注册**
+尝试调用 `notebook_list` 工具：
+- 返回结果 → MCP Server 正常，继续
+- 返回错误/工具不存在 → 提示用户执行 `nlm setup add claude-code`，然后重启 Claude Code
+
+**Step 4：检查 Obsidian vault 路径**
+验证 `vault_path` 目录是否存在：
+- 存在 → 继续
+- 不存在 → 提示用户检查 CONFIG.md 中的 vault_path，或手动创建目录
+
+**降级策略**：如果 Step 2 或 Step 3 失败且用户无法立即修复，进入「纯 Obsidian 模式」——跳过 NotebookLM 分析，仅做 Obsidian 沉淀，在笔记 frontmatter 中标注 `notebooklm: false`，待修复后补充关联分析。
 
 ## 系统架构
 
@@ -132,18 +154,27 @@ notebook_id: "从CONFIG.md读取"
 | 知乎 | `templates/zhihu.md` | 理性拆解、逻辑链 | 1000-2000字 |
 | 公众号（卡兹克口吻） | `templates/gongzhonghao.md` | 活人感聊天、有见识的普通人聊打动他的事 | 4000-8000字 |
 
-**公众号特殊流程**：公众号不走焦虑方法论套路，走 khazix-writer skill 的写作风格。参考 `templates/gongzhonghao.md` 获取完整流程。写作时调用 khazix-writer skill，完成后跑四层自检体系。
+**公众号特殊流程**：公众号不走焦虑方法论套路，走卡兹克风格（有见识的普通人在认真聊一件打动他的事）。参考 `templates/gongzhonghao.md` 获取完整流程。
+
+- 如果 khazix-writer skill 已安装 → 调用它写作，完成后跑四层自检体系
+- 如果未安装 → 按 `templates/gongzhonghao.md` 中的规则直接写作，风格要点：口语化、有真实经历、不装逼、每一节落到可执行行动、坦诚说踩坑
 
 参考主模板：`templates/content-engine.md`
 
 **Step 4：去 AI 味**（必须执行）
 
-用 Humanizer-zh 技能处理初稿，消除：
-- 三段式排比（AI 最重灾区）
-- "正确的做法是什么"式教科书过渡
-- 结尾金句太工整（像座右铭不像人话）
-- 破折号过度使用
-- AI 典型词汇（赋能、助力、构建、格局、关键）
+如果 Humanizer-zh skill 已安装，调用它处理初稿。
+
+如果未安装，执行内置精简版去 AI 味规则：
+
+逐条检查初稿，发现以下模式必须改写：
+1. **三段式排比**：连续 3 个结构相同的句子 → 拆成不同句式，或砍到 2 个
+2. **教科书过渡**：「正确的做法是什么」「那么问题来了」→ 直接说内容，不要过渡
+3. **结尾金句太工整**：像座右铭的句子 → 改成口语化的大白话
+4. **破折号过度**：超过 2 个破折号 → 换成逗号或直接断句
+5. **AI 典型词**：赋能、助力、构建、格局、关键、打造、深度、全面、系统性 → 换成具体动词或删掉
+6. **虚假亲切感**：「你有没有想过」「让我们一起来看看」→ 直接说
+7. **模糊归因**：「研究表明」「很多人认为」→ 给具体来源或改成「我自己的经验是」
 
 注入真实感：用用户自己的真实经历（踩坑、买课、迷茫）兜底，让内容读起来像人随手写的，不是 AI 生成的。
 
@@ -190,7 +221,7 @@ notebook_id: "从CONFIG.md读取"
 
 ## 规则
 
-0. **技能启动时读取 CONFIG.md + 执行 `nlm login`** — 确保配置和认证可用后再进入子流程
+0. **技能启动时执行健康检查** — 按「启动健康检查」章节的 4 步走，失败时降级到纯 Obsidian 模式
 1. **用户喂料，Claude 不主动搜索** — 等用户提供输入
 2. **每次必须查 NotebookLM** — 用已有知识关联新内容，形成知识复利
 3. **每次沉淀必须回写 Obsidian** — 不能只分析不记录
@@ -203,9 +234,9 @@ notebook_id: "从CONFIG.md读取"
 ## 依赖
 
 **必需**：
-- [notebooklm-mcp](https://github.com/notebooklm-mcp/notebooklm-mcp) — NotebookLM MCP server
+- [notebooklm-mcp-cli](https://pypi.org/project/notebooklm-mcp-cli/) — NotebookLM MCP server（`pip install notebooklm-mcp-cli`）
 - Obsidian 或任意 Markdown 编辑器
 
-**可选**（增强功能）：
-- Humanizer-zh skill — 去 AI 味（不安装则跳过去 AI 味步骤）
-- khazix-writer skill — 公众号卡兹克口吻写作（不安装则公众号走默认模板）
+**可选**（增强功能，不装也有内置 fallback）：
+- [Humanizer-zh skill](https://github.com/sunyuchenyaobo/ai-second-brain-skill) — 增强去 AI 味（不装则用内置 7 条精简规则）
+- [khazix-writer skill](https://github.com/sunyuchenyaobo/ai-second-brain-skill) — 增强公众号卡兹克口吻（不装则按模板默认风格写）

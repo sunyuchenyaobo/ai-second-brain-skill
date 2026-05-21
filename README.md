@@ -1,6 +1,6 @@
-# AI 第二大脑 — Claude Code Skill
+# AI 第二大脑 — 知识管理工作流 Skill
 
-一个完整的「输入→深度分析→知识沉淀→多平台内容输出」工作流 skill，基于 NotebookLM + Obsidian + Claude Code。
+一个完整的「输入 → 深度分析 → 知识沉淀 → 多平台内容输出」工作流 skill，基于 NotebookLM + Obsidian + Claude Code。
 
 ## 它能干什么
 
@@ -12,73 +12,141 @@
 - **知识复利**：每次新内容都会和已有知识库关联，越用越聪明
 - **断点续传**：跨会话状态管理，随时接着上次的进度
 - **焦虑方法论内容引擎**：把 research 笔记转化为有传播力的自媒体内容
-- **去 AI 味**：自动消除 AI 写作痕迹（需安装 Humanizer-zh skill）
-- **卡兹克口吻公众号**：活人感长文输出（需安装 khazix-writer skill）
+- **去 AI 味**：自动消除 AI 写作痕迹（内置精简版规则，安装 Humanizer-zh skill 可增强）
+- **卡兹克口吻公众号**：活人感长文输出（安装 khazix-writer skill 可增强风格）
 
 ## 前置条件
 
 | 依赖 | 必需？ | 说明 |
 |------|--------|------|
 | [Claude Code](https://claude.ai/code) | 是 | CLI / 桌面端 / Web 均可 |
-| [NotebookLM MCP](https://github.com/notebooklm-mcp/notebooklm-mcp) | 是 | 提供 NotebookLM 读写能力 |
+| [notebooklm-mcp-cli](https://pypi.org/project/notebooklm-mcp-cli/) | 是 | NotebookLM MCP server（pyPI 包，不是 npm） |
+| Python 3.10+ | 是 | notebooklm-mcp-cli 的运行环境 |
 | Obsidian（或任意 Markdown 编辑器） | 是 | 知识沉淀的存储层 |
-| Humanizer-zh skill | 否 | 去 AI 味，不装则跳过 |
-| khazix-writer skill | 否 | 公众号卡兹克口吻，不装则走默认模板 |
+| Humanizer-zh skill | 否 | 增强去 AI 味效果，不装则用内置精简规则 |
+| khazix-writer skill | 否 | 增强公众号风格，不装则用模板默认风格 |
 
 ## 安装
 
-### 1. 克隆到本地
+### Step 1：克隆仓库
 
 ```bash
-git clone https://github.com/你的用户名/ai-second-brain-skill.git
+git clone https://github.com/sunyuchenyaobo/ai-second-brain-skill.git
 cd ai-second-brain-skill
 ```
 
-### 2. 复制配置文件
+### Step 2：安装 NotebookLM MCP CLI
 
 ```bash
+pip install notebooklm-mcp-cli
+```
+
+验证安装：
+```bash
+nlm --version
+# 应输出类似 notebooklm-mcp-cli 0.6.6
+```
+
+### Step 3：登录 Google 账号
+
+```bash
+nlm login
+```
+
+会自动打开浏览器，用 Google 账号授权 NotebookLM。授权完成后终端会提示成功。
+
+验证登录状态：
+```bash
+nlm login --check
+```
+
+### Step 4：注册 MCP Server 到 Claude Code
+
+```bash
+nlm setup add claude-code
+```
+
+这条命令会自动把 NotebookLM MCP server 写入 Claude Code 的配置文件。完成后验证：
+
+```bash
+nlm doctor
+```
+
+如果有问题，`nlm doctor` 会告诉你具体哪里不对。
+
+### Step 5：配置个人参数
+
+```bash
+# Windows
+copy CONFIG.example.md CONFIG.md
+
+# macOS/Linux
 cp CONFIG.example.md CONFIG.md
 ```
 
 编辑 `CONFIG.md`，填入：
-- `vault_path`：你的 Obsidian vault 绝对路径
-- `notebook_id`：你的 NotebookLM 笔记本 ID（URL 中 `/notebooks/` 后面那串）
+- `vault_path`：你的 Obsidian vault 绝对路径（用正斜杠 `/`，不要用反斜杠）
+- `notebook_id`：你的 NotebookLM 笔记本 ID
 
-### 3. 安装 NotebookLM MCP
+**如何获取 notebook_id**：在 NotebookLM 中打开你的笔记本，URL 中 `/notebooks/` 后面的那串就是 ID。
+例如 `https://notebooklm.google.com/notebooks/abc123-def456` → ID 是 `abc123-def456`
 
-```bash
-# 按 notebooklm-mcp 的文档安装
-npm install -g notebooklm-mcp-cli
-nlm login
-```
-
-### 4. 链接到 Claude Code skills 目录
+### Step 6：链接到 Claude Code skills 目录
 
 ```bash
-# Windows（符号链接）
-mklink /D "%USERPROFILE%\.claude\skills\AI第二大脑" "C:\path\to\ai-second-brain-skill"
+# Windows（管理员权限的终端）
+mklink /D "%USERPROFILE%\.claude\skills\AI第二大脑" "%CD%"
 
 # macOS/Linux
-ln -s /path/to/ai-second-brain-skill ~/.claude/skills/AI第二大脑
+ln -s "$(pwd)" ~/.claude/skills/AI第二大脑
 ```
 
 或者直接复制：
 ```bash
 # Windows
-xcopy /E /I ai-second-brain-skill "%USERPROFILE%\.claude\skills\AI第二大脑"
+xcopy /E /I . "%USERPROFILE%\.claude\skills\AI第二大脑"
 
 # macOS/Linux
-cp -r ai-second-brain-skill ~/.claude/skills/AI第二大脑
+cp -r . ~/.claude/skills/AI第二大脑
 ```
 
-### 5.（可选）安装增强技能
+### Step 7：创建 Obsidian vault 目录结构
+
+在你的 Obsidian vault 根目录下创建：
 
 ```bash
-# 去 AI 味
-# 将 Humanizer-zh skill 放入 ~/.claude/skills/Humanizer-zh/
+mkdir -p research projects inbox daily-notes templates
+touch context.md
+```
 
-# 卡兹克口吻公众号写作
-# 将 khazix-writer skill 放入 ~/.claude/skills/khazix-writer/
+`context.md` 初始内容：
+```markdown
+# 流水线上下文
+
+> 本文件由 AI 第二大脑 skill 自动维护，记录每次学习/输出的进度。
+```
+
+### Step 8（可选）：安装增强技能
+
+```bash
+# 去 AI 味增强
+git clone https://github.com/xxx/Humanizer-zh.git ~/.claude/skills/Humanizer-zh
+
+# 卡兹克口吻公众号增强
+git clone https://github.com/xxx/khazix-writer.git ~/.claude/skills/khazix-writer
+```
+
+不安装也能用，skill 内置了精简版 fallback。
+
+### 完整安装脚本（一键执行）
+
+```bash
+bash scripts/setup.sh
+```
+
+或 Windows：
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/setup.ps1
 ```
 
 ## 使用
@@ -87,15 +155,24 @@ cp -r ai-second-brain-skill ~/.claude/skills/AI第二大脑
 
 | 你说 | 触发流程 |
 |------|----------|
-| "学习一下这篇xxx" | /学习 → 分析+沉淀 |
+| "学习一下这篇xxx" | /学习 → 分析 + 沉淀 |
 | "上次做到哪了" | /回顾 → 读取进度 |
 | "帮我写个小红书" | /输出 → 焦虑方法论内容引擎 |
 | "盘点一下知识库" | /盘点 → 知识地图 |
 | "存档一下进度" | /状态 → 更新 context.md |
 
-## Obsidian 目录结构
+## 故障排查
 
-安装后需要在你的 vault 中创建以下目录：
+| 问题 | 解决 |
+|------|------|
+| `nlm login --check` 显示未登录 | 运行 `nlm login` 重新授权 |
+| Claude Code 找不到 NotebookLM 工具 | 运行 `nlm setup add claude-code` 重新注册 |
+| NotebookLM 查询超时 | 检查网络，或用 `nlm doctor` 诊断 |
+| Obsidian 写入失败 | 检查 `CONFIG.md` 中 `vault_path` 是否正确 |
+| context.md 丢失 | 运行 /回顾，skill 会自动从文件推断进度 |
+| 中文路径出问题 | 把 vault 移到纯英文路径下 |
+
+## Obsidian 目录结构
 
 ```
 你的vault/
@@ -116,6 +193,15 @@ cp -r ai-second-brain-skill ~/.claude/skills/AI第二大脑
 | `templates/zhihu.md` | 知乎长文 | 1000-2000字 |
 | `templates/gongzhonghao.md` | 公众号长文（卡兹克口吻） | 4000-8000字 |
 | `templates/content-engine.md` | 内容引擎总模板 | — |
+
+## 测试矩阵
+
+| 依赖 | 测试版本 | 状态 |
+|------|---------|------|
+| notebooklm-mcp-cli | 0.6.6 | 可用 |
+| Claude Code | latest | 可用 |
+| Python | 3.10+ | 可用 |
+| Obsidian | 1.5+ | 可用 |
 
 ## 许可
 
