@@ -199,9 +199,22 @@ powershell -ExecutionPolicy Bypass -File scripts/setup.ps1
 | 依赖 | 测试版本 | 状态 |
 |------|---------|------|
 | notebooklm-mcp-cli | 0.6.6 | 可用 |
-| Claude Code | latest | 可用 |
-| Python | 3.10+ | 可用 |
+| Claude Code | latest (CLI + Desktop) | 可用 |
+| Python | 3.10 - 3.14 | 可用 |
 | Obsidian | 1.5+ | 可用 |
+| Windows | 10/11 | 可用 |
+| macOS | 13+ | 可用 |
+| Linux | Ubuntu 22+ | 可用 |
+
+## 扩展性
+
+当前版本为 Claude Code 优化，但 skill 本身是纯 Markdown 指令，理论上可适配任何支持自定义指令的 AI 编码工具：
+
+- **Cursor**：放入 `.cursorrules` 或 `.cursor/rules/`
+- **Windsurf**：放入 `.windsurfrules`
+- **Cline**：放入 `.clinerules`
+
+NotebookLM MCP server 的注册命令也支持这些平台：`nlm setup add cursor`、`nlm setup add windsurf`、`nlm setup add cline`
 
 ## 许可
 
