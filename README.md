@@ -195,6 +195,11 @@ powershell -ExecutionPolicy Bypass -File scripts/setup.ps1
 | `templates/zhihu.md` | 知乎长文 | 1000-2000字 |
 | `templates/gongzhonghao.md` | 公众号长文（卡兹克口吻） | 4000-8000字 |
 | `templates/content-engine.md` | 内容引擎总模板 | — |
+| `templates/obsidian-vault/daily-note.md` | Obsidian 每日笔记模板 | — |
+| `templates/obsidian-vault/project-note.md` | Obsidian 项目笔记模板 | — |
+| `templates/obsidian-vault/research-note.md` | Obsidian 研究笔记模板 | — |
+
+> `obsidian-vault/` 下的模板来自早期的 ai-second-brain-architecture 仓库（已整合进本仓库并归档），用于 Obsidian 笔记沉淀层的规范结构。
 
 ## 测试矩阵
 
