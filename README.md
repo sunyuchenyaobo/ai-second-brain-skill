@@ -31,8 +31,8 @@
 ### Step 1：克隆仓库
 
 ```bash
-git clone https://github.com/sunyuchenyaobo/ai-second-brain-skill.git
-cd ai-second-brain-skill
+git clone https://github.com/sunyuchenyaobo/ai-second-brain.git
+cd ai-second-brain
 ```
 
 ### Step 2：安装 NotebookLM MCP CLI
