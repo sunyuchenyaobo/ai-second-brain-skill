@@ -2,7 +2,7 @@
 
 一个完整的「输入 → 深度分析 → 知识沉淀 → 多平台内容输出」工作流 skill，基于 NotebookLM + Obsidian + Claude Code。
 
-> 作者：[紫色小人头](https://github.com/sunyuchenyaobo) ｜ [项目主页](https://purple-avatar.vercel.app/projects/ai-second-brain/) ｜ [个人网站](https://purple-avatar.vercel.app/)
+> 作者：[紫色小人头](https://github.com/sunyuchenyaobo) ｜ [项目主页](https://purplenoggin.com/projects/ai-second-brain/) ｜ [个人网站](https://purplenoggin.com/)
 
 ## 它能干什么
 
